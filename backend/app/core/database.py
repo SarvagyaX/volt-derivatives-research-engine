@@ -1,4 +1,5 @@
 from collections.abc import Generator
+from pathlib import Path
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -10,10 +11,18 @@ class Base(DeclarativeBase):
     """SQLAlchemy declarative base class."""
 
 
+def _ensure_sqlite_parent_dir(database_url: str) -> None:
+    if database_url.startswith("sqlite:///") and not database_url.endswith(":memory:"):
+        db_path = database_url.removeprefix("sqlite:///")
+        if db_path and not db_path.startswith(":"):
+            Path(db_path).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
+
+
 def _create_engine():
     settings = get_settings()
     connect_args = {}
     if settings.database_url.startswith("sqlite"):
+        _ensure_sqlite_parent_dir(settings.database_url)
         connect_args = {"check_same_thread": False}
     return create_engine(settings.database_url, connect_args=connect_args, future=True)
 
@@ -23,19 +32,10 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, futu
 
 
 def init_db() -> None:
-    """Create database tables if they do not exist and apply safe Phase 2 column additions."""
+    """Create database tables if they do not exist and apply safe SQLite column additions."""
     from app.models import entities  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
-    if engine.dialect.name == "sqlite":
-        with engine.begin() as conn:
-            cols = {row[1] for row in conn.execute(text("PRAGMA table_info(dataset_records)")).fetchall()}
-            if cols and "dataset_type" not in cols:
-                conn.execute(
-                    text("ALTER TABLE dataset_records ADD COLUMN dataset_type VARCHAR(40) DEFAULT 'historical_prices'")
-                )
-            if cols and "data_frequency" not in cols:
-                conn.execute(text("ALTER TABLE dataset_records ADD COLUMN data_frequency VARCHAR(40) DEFAULT 'daily'"))
     if engine.dialect.name == "sqlite":
         with engine.begin() as conn:
             cols = {

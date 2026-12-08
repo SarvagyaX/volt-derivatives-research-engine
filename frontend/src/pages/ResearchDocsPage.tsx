@@ -11,7 +11,7 @@ export function ResearchDocsPage() {
         actions={
           <div className="flex gap-2">
             <a
-              href="http://127.0.0.1:8000/docs"
+              href={`${(import.meta.env.VITE_API_BASE_URL || '').replace(/\/api\/v1\/?$/, '')}/docs`}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 rounded border border-volt-accent/40 bg-volt-accent/10 px-2.5 py-1 text-xs font-medium text-volt-accent hover:bg-volt-accent/20"
@@ -19,7 +19,7 @@ export function ResearchDocsPage() {
               Swagger UI <ExternalLink className="h-3 w-3" />
             </a>
             <a
-              href="http://127.0.0.1:8000/redoc"
+              href={`${(import.meta.env.VITE_API_BASE_URL || '').replace(/\/api\/v1\/?$/, '')}/redoc`}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 rounded border border-volt-border bg-volt-elevated px-2.5 py-1 text-xs font-medium text-volt-text hover:border-slate-500"

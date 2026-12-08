@@ -4,32 +4,51 @@ VOLT is an institutional-style quantitative derivatives pricing, stochastic vola
 
 ## Implemented Capabilities (`v1.0.0`)
 
-### Phase 1 Core Valuation & Analytics (Hardened in Phase 1.1)
+### Core Valuation & Greeks
 - **Options Pricing Engine**: Dividend-adjusted Black-Scholes-Merton (European) and overflow-safe vectorized Cox-Ross-Rubinstein binomial trees (European & American) with convergence diagnostics and $T=0$/$\sigma=0$ boundary limits.
 - **Greeks & Sensitivities**: Analytical Delta, Gamma, Vega (per +1% pt vol), Theta (daily $/365$ & annualized), and Rho (per +1% pt rate) cross-checked against central finite differences, with sweeps over Spot, Volatility, and Time to Maturity.
 - **Implied Volatility Solver**: European no-arbitrage bound enforcement + bracket-safeguarded Newton-Raphson with Brent's method fallback (`brentq`).
 - **Strategy Payoff & Net P/L Engine**: 11 named strategies plus custom option/stock legs with explicit contract multipliers, exact analytical breakevens, max profit/loss, and overlay comparisons.
-- **Historical Volatility & Provenance**: Log-return realized volatility across rolling windows with strict CSV validation and SHA-256 checksums.
 
-### Phase 2 Numerical Solvers & Portfolio Risk
-- **Implied Volatility Surface & Raw SVI (`IV Surface Lab`)**: Multi-strike/multi-expiry IV extraction, PCHIP total-variance interpolation, interactive 3D Plotly surface, per-slice Raw SVI calibration, Gatheral butterfly ($g(k) \ge 0$) and calendar-spread arbitrage diagnostics.
-- **Monte Carlo Pricing (`Monte Carlo Lab`)**: Vectorized risk-neutral GBM pricing comparing Standard, Antithetic ($+Z, -Z$), and Control-Variate ($e^{-rT} S_T$) estimators with measured variance reduction ratios, 95% confidence intervals, convergence plots, and terminal spot histograms.
-- **American Option Monte Carlo (`American Options`)**: Longstaff-Schwartz Least Squares Monte Carlo (LSMC) with Laguerre or Polynomial bases, early-exercise path fraction diagnostics, and CRR/BSM benchmark comparison.
-- **Finite-Difference PDE (`PDE Pricing Lab`)**: Crank-Nicolson solver with Rannacher startup smoothing, `scipy.linalg.solve_banded` tridiagonal inversion, PSOR free-boundary constraint for American options, grid Peclet diagnostics, and multi-resolution convergence checks.
-- **Portfolio Risk & Scenarios (`Portfolio Risk Lab`)**: Multi-position option/stock valuation, underlying-grouped Delta/Gamma/Vega/Theta/Rho aggregation, scenario shocks vs Taylor approximations, and 2D Spot $\times$ Volatility stress heatmaps.
-- **VaR & Expected Shortfall (`VaR & ES Lab`)**: Historical Simulation, Parametric (Delta-Normal), and full-repricing Monte Carlo VaR/ES under a documented loss-positive convention ($L = -\Delta V$).
+### Volatility Surfaces, Heston SV & Multi-Asset Ingestion
+- **IV Surface, Raw SVI & Joint Power-Law SSVI (`IV Surface Lab`)**: Multi-strike/multi-expiry IV extraction, PCHIP total-variance interpolation, interactive 3D Plotly surface (`Observed PCHIP` and `Joint SSVI` toggle), per-slice Raw SVI calibration, Joint Power-Law SSVI fitting with soft Theorem 4.2 penalties separated from post-calibration Gatheral $g(k) \ge 0$ and calendar checks.
+- **Heston Stochastic Volatility (`Heston SV Lab`)**: Albrecher et al. (2007) "Little Heston Trap" Characteristic Function pricing (`quad` + Put-Call parity), Antithetic Full-Truncation Euler Monte Carlo with Feller condition ($2\kappa\theta > \xi^2$) diagnostics & convergence curves, and bounded nonlinear least-squares calibration.
+- **Multi-Asset Option-Chain & Historical CSV Manager (`Dataset Manager` & `Volatility Lab`)**: Multi-asset (`SYNTH_EQ_A` / `SYNTH_EQ_B`), multi-date CSV ingestion (`10 MB` cap with HTTP `413`, sanitized filenames, `mid` vs `last_price` policy, crossed bid/ask & duplicate checks), underlying & observation-date filtering, SHA-256 checksums, and per-contract BSM IV extraction.
 
-### Phase 3 Release (`v1.0.0`) Quantitative & Engineering Engines
-- **Joint Power-Law SSVI (`IV Surface Lab`)**: Joint cross-maturity SSVI calibration enforcing monotone non-decreasing $\theta_T$ and soft Theorem 4.2 sufficient penalties with explicit separation from post-calibration numerical $g(k) \ge 0$ and calendar checks, Raw SVI vs SSVI comparison, residual charts, and 3D `Observed PCHIP` / `Joint SSVI` mode switch.
-- **Heston Stochastic Volatility (`Heston SV Lab`)**: Albrecher et al. (2007) "Little Heston Trap" Characteristic Function pricing (`quad` + Put-Call parity), Antithetic Full-Truncation Euler Monte Carlo with Feller condition ($2\kappa\theta > \xi^2$) diagnostics & convergence curves, and bounded nonlinear least-squares calibration to cross-sectional option quotes.
-- **Multi-Asset Option-Chain Manager (`Dataset Manager`)**: Multi-asset (`SYNTH_EQ_A` / `SYNTH_EQ_B`), multi-date CSV ingestion (`10 MB` cap with HTTP `413`, sanitized filenames, `mid` vs `last_price` policy, crossed bid/ask & duplicate checks), underlying & observation-date filtering, and per-contract BSM IV extraction.
-- **Look-Ahead-Free Rolling VaR & ES Backtest (`VaR & ES Lab`)**: Strictly past rolling estimation window ($[t - W, t - 1]$) with Kupiec (1995) $\text{LR}_{\text{uc}}$, Christoffersen (1998) Markov Independence $\text{LR}_{\text{ind}}$ & Conditional Coverage $\text{LR}_{\text{cc}}$, Acerbi-Szekely $Z_2$ ES tail diagnostics, timeline visualization, and CSV report export.
-- **Cross-Model Benchmark Suite (`Benchmark Lab`)**: 9-solver comparison (`BSM EU`, `CRR EU`, `MC CV`, `PDE EU`, `CRR AM`, `LSMC AM`, `PDE AM`, `Heston CF`, `Heston MC`) separating constant-vol and stochastic-vol regimes with measured CPU runtimes and error tolerances.
-- **Experiment Reproducibility & Hardening (`Experiments`)**: Measured `runtime_ms` persistence, CSV/JSON export (`/api/v1/experiments/export`), and one-click immutable experiment reproduction (`/api/v1/experiments/{id}/reproduce`).
+### Numerical Solvers, Portfolio Risk & Reproducibility
+- **Monte Carlo, LSMC & Crank-Nicolson PDE**: Standard/Antithetic/Control-Variate GBM Monte Carlo, Longstaff-Schwartz American Monte Carlo, Rannacher-smoothed Crank-Nicolson PDE (+ PSOR American), and a 9-solver **Benchmark Lab** comparing constant-vol vs stochastic-vol regimes with measured CPU runtimes.
+- **Portfolio Risk & Rolling VaR/ES Backtesting (`Portfolio Risk Lab` & `VaR & ES Lab`)**: Multi-position valuation, underlying-grouped Greeks, 2D Spot $\times$ Volatility stress matrices, Historical/Parametric/MC VaR & ES ($L = -\Delta V$), and strictly past-window rolling backtesting (`returns[t - W : t]`) with Kupiec $\text{LR}_{\text{uc}}$, Christoffersen Markov $\text{LR}_{\text{ind}} / \text{LR}_{\text{cc}}$, and Acerbi-Szekely $Z_2$ ES tail diagnostics.
+- **Experiment Registry (`Experiments`)**: Immutable SQLite experiment records tracking parameters, dataset checksums, seeds, measured `runtime_ms`, CSV/JSON export, and deterministic `/experiments/{id}/reproduce`.
 
-## Quick Start (Local Development)
+## Quick Start (Windows PowerShell)
 
-### 1. Backend (FastAPI + Python 3.10+)
+### Option A: Docker Compose (Recommended — Production Containers)
+
+1. Clone the repository and review `.env.example`:
+   ```powershell
+   git clone https://github.com/SarvagyaX/volt-derivatives-research-engine.git
+   cd volt-derivatives-research-engine
+   ```
+2. Build and start the containerized backend (`127.0.0.1:8001` by default to avoid host port `8000` collisions) and Nginx frontend (`127.0.0.1:3000`):
+   ```powershell
+   docker compose up --build -d --wait
+   docker compose ps
+   ```
+3. Access the running Docker application:
+   - **Frontend Terminal UI**: `http://127.0.0.1:3000`
+   - **Swagger OpenAPI UI (via Nginx proxy)**: `http://127.0.0.1:3000/docs`
+   - **Direct Backend Health**: `http://127.0.0.1:8001/api/v1/health`
+   - **Persistent SQLite Volume**: `volt_data:/app/data/volt.db` survives `docker compose restart` and `docker compose down; docker compose up -d`.
+4. Stop containers without deleting persisted data:
+   ```powershell
+   docker compose down
+   ```
+
+> **Port Override Troubleshooting**: If another local project already occupies port `8000` or `3000`, set `VOLT_BACKEND_PORT` or `VOLT_FRONTEND_PORT` in `.env` (see [.env.example](.env.example)) before running `docker compose up -d`.
+
+### Option B: Local Development (Without Docker)
+
+#### 1. Backend (FastAPI + Python 3.10+)
 ```powershell
 cd backend
 python -m venv .venv
@@ -37,20 +56,19 @@ python -m venv .venv
 pip install -r requirements.txt
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
-Swagger UI: `http://127.0.0.1:8000/docs`
+- Swagger UI: `http://127.0.0.1:8000/docs`
 
-### 2. Frontend (React + Vite + TypeScript)
+#### 2. Frontend (React + Vite + TypeScript)
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
-Application URL: `http://127.0.0.1:5173`
+- Application URL: `http://127.0.0.1:5173` (Vite proxies `/api`, `/docs`, `/redoc`, and `/openapi.json` to `127.0.0.1:8000`).
 
-### 3. Docker Compose
-```powershell
-docker compose up --build
-```
+### Loading Demo Data in the UI
+- Navigate to **Dataset Manager** and click **Generate Multi-Asset Demo (SYNTH_EQ_A / B)** (synthetic `144`-contract option chain across two assets and four maturities) or upload a structured CSV.
+- Navigate to **Volatility Lab** and click **Generate Synthetic Demo Series** to create a `252`-day historical GBM closing series for realized volatility and rolling VaR backtesting.
 
 ## Verification Commands
 ```powershell

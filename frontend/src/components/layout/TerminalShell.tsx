@@ -226,7 +226,7 @@ export function TerminalShell({
           <div className="flex items-center gap-2">
             <Badge variant="neutral">No Live Market Feed</Badge>
             <a
-              href="http://127.0.0.1:8000/docs"
+              href={`${(import.meta.env.VITE_API_BASE_URL || '').replace(/\/api\/v1\/?$/, '')}/docs`}
               target="_blank"
               rel="noreferrer"
               className="hidden rounded border border-volt-border px-2.5 py-1 font-mono text-[11px] text-volt-muted transition-colors hover:border-volt-accent/50 hover:text-volt-accent sm:inline-block"
