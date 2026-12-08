@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: volt-backend
+    ports:
+      - "8000:8000"
+    environment:
+      VOLT_ENV: production
+      VOLT_LOG_LEVEL: INFO
+      VOLT_DATABASE_URL: sqlite:///./data/volt.db
+      VOLT_CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+    volumes:
+      - volt_data:/app/data
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: volt-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  volt_data:
