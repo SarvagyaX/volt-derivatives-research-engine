@@ -1,6 +1,29 @@
 # VOLT — Derivatives Pricing, Volatility & Risk Research Engine (`v1.0.0`)
 
-VOLT is an institutional-style quantitative derivatives pricing, stochastic volatility calibration, arbitrage-aware volatility surface, numerical PDE/Monte Carlo benchmarking, and look-ahead-free risk backtesting research workstation built with FastAPI, NumPy, SciPy, Pandas, SQLite, React, TypeScript, Tailwind CSS, Recharts, and Plotly.
+[![CI](https://github.com/SarvagyaX/volt-derivatives-research-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/SarvagyaX/volt-derivatives-research-engine/actions/workflows/ci.yml)
+
+VOLT is an institutional-style quantitative derivatives pricing, stochastic volatility calibration, arbitrage-aware volatility surface, numerical PDE/Monte Carlo benchmarking, and look-ahead-free risk backtesting research workstation built with FastAPI, NumPy, SciPy, Pandas, SQLAlchemy (Neon PostgreSQL in production / SQLite locally), React, TypeScript, Tailwind CSS, Recharts, and Plotly.
+
+## Live Production Deployment
+
+- **Live Demo / Frontend**: https://volt-derivatives.vercel.app
+- **Backend API**: https://volt-derivatives-api.onrender.com
+- **API Documentation (Swagger UI)**: https://volt-derivatives-api.onrender.com/docs
+- **Readiness Endpoint**: https://volt-derivatives-api.onrender.com/api/v1/ready
+- **Source Code**: https://github.com/SarvagyaX/volt-derivatives-research-engine
+
+### Production Architecture & Technology Stack
+- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, Recharts, Plotly.js (`plotly.js-gl3d-dist-min`) hosted on **Vercel Hobby** (`frontend/vercel.json`, `VITE_API_BASE_URL`).
+- **Backend**: Python 3.10, FastAPI, NumPy, SciPy, Pandas, SQLAlchemy 2.0 hosted on **Render Free Web Service** (`render.yaml`, `backend/.python-version`).
+- **Database**: **Neon Free PostgreSQL 16** (SSL Direct connection via `VOLT_DATABASE_URL`, with SQLite fallback for local development and Docker Compose).
+- **CI/CD**: GitHub Actions (`.github/workflows/ci.yml` & `.github/workflows/deploy.yml`).
+- **Production Environment Variables** *(names only)*: `VOLT_ENV`, `VOLT_LOG_LEVEL`, `VOLT_DATABASE_URL`, `VOLT_CORS_ORIGINS`, `VITE_API_BASE_URL`. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for deployment details and free-tier cold-start behavior.
+
+### Production Screenshots
+![VOLT Overview](docs/screenshots/01-overview.png)
+![VOLT IV Surface SSVI](docs/screenshots/02-iv-surface.png)
+![VOLT Heston SV](docs/screenshots/03-heston-sv.png)
+![VOLT VaR Backtesting](docs/screenshots/04-var-backtest.png)
 
 ## Implemented Capabilities (`v1.0.0`)
 

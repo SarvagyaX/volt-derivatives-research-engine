@@ -184,7 +184,7 @@ export function TerminalShell({
             </span>
           </div>
           <div className="mt-1 font-mono text-[10px] text-slate-500">
-            v{version} • Local Research Build
+            v{version} • Quantitative Terminal
           </div>
         </div>
       </aside>

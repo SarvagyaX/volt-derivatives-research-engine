@@ -89,7 +89,7 @@ export function OverviewPage({ onNavigate, onLoadScenario }: OverviewPageProps) 
         <MetricTile
           label="Recent Calculations"
           value={data ? String(data.recent_calculations.length) : '0'}
-          sublabel="Persisted in SQLite"
+          sublabel="Persisted in Database"
         />
       </div>
 
