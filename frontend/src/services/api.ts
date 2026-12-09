@@ -14,7 +14,12 @@ import type {
   StrategyPreset,
 } from '@/types/api';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const RAW_API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || '').replace(/\/+$/, '');
+export const API_BASE = RAW_API_BASE
+  ? RAW_API_BASE.endsWith('/api/v1')
+    ? RAW_API_BASE
+    : `${RAW_API_BASE}/api/v1`
+  : '/api/v1';
 
 export class ApiError extends Error {
   status: number;

@@ -1,4 +1,4 @@
-import { ApiError } from '@/services/api';
+import { API_BASE, ApiError } from '@/services/api';
 import type { OptionType } from '@/types/api';
 import type { ExperimentRecordDto, PortfolioPosition } from '@/types/phase2';
 import type {
@@ -12,8 +12,6 @@ import type {
   SsviFitResultDto,
   SsviObservationInput,
 } from '@/types/phase3';
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {

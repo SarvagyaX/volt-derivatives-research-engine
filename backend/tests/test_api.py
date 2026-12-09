@@ -33,6 +33,11 @@ def test_health_and_overview_endpoints(client: TestClient):
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
 
+    ready = client.get("/api/v1/ready")
+    assert ready.status_code == 200
+    assert ready.json()["status"] == "ready"
+    assert ready.json()["database_dialect"] == "sqlite"
+
     overview = client.get("/api/v1/overview")
     assert overview.status_code == 200
     body = overview.json()

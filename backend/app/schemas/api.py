@@ -384,3 +384,11 @@ class HealthResponse(BaseModel):
     app_name: str
     version: str
     environment: str
+
+
+class ReadyResponse(BaseModel):
+    status: str
+    app_name: str
+    version: str
+    environment: str
+    database_dialect: str

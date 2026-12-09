@@ -1,7 +1,8 @@
 import json
 from dataclasses import asdict
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.phase2_routes import phase2_router
@@ -31,6 +32,7 @@ from app.schemas.api import (
     PayoffPointSchema,
     PriceObservationSchema,
     PriceVolatilityPointSchema,
+    ReadyResponse,
     RecentCalculationSchema,
     RollingWindowSummarySchema,
     SampleScenarioSchema,
@@ -123,6 +125,27 @@ def health_check() -> HealthResponse:
         app_name=settings.app_name,
         version=settings.app_version,
         environment=settings.env,
+    )
+
+
+@router.get("/ready", response_model=ReadyResponse, tags=["System"])
+def readiness_check(db: Session = Depends(get_db)) -> ReadyResponse:
+    """Verify database connectivity before serving traffic."""
+    settings = get_settings()
+    dialect = db.bind.dialect.name if db.bind is not None else "unknown"
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database readiness check failed.",
+        ) from exc
+    return ReadyResponse(
+        status="ready",
+        app_name=settings.app_name,
+        version=settings.app_version,
+        environment=settings.env,
+        database_dialect=dialect,
     )
 
 

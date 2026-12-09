@@ -63,3 +63,13 @@ def test_settings_rejects_invalid_log_level_and_empty_db(monkeypatch):
     monkeypatch.setenv("VOLT_DATABASE_URL", "   ")
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+def test_settings_normalizes_postgres_urls(monkeypatch):
+    monkeypatch.setenv("VOLT_DATABASE_URL", "postgresql://user:pass@ep-demo.neon.tech/neondb?sslmode=require")
+    cfg1 = Settings(_env_file=None)
+    assert cfg1.database_url == "postgresql+psycopg2://user:pass@ep-demo.neon.tech/neondb?sslmode=require"
+
+    monkeypatch.setenv("VOLT_DATABASE_URL", "postgres://user:pass@host/db")
+    cfg2 = Settings(_env_file=None)
+    assert cfg2.database_url == "postgresql+psycopg2://user:pass@host/db"

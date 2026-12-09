@@ -72,9 +72,14 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def validate_database_url(cls, value: str) -> str:
-        if not value.strip():
+        raw = value.strip()
+        if not raw:
             raise ValueError("database_url must not be empty.")
-        return value.strip()
+        if raw.startswith("postgres://"):
+            return "postgresql+psycopg2://" + raw[len("postgres://") :]
+        if raw.startswith("postgresql://"):
+            return "postgresql+psycopg2://" + raw[len("postgresql://") :]
+        return raw
 
 
 @lru_cache
